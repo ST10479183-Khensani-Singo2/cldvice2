@@ -1,0 +1,15 @@
+{
+  "profiles": {
+    "UserFunctions": {
+      "commandName": "Project",
+      "commandLineArgs": "--port 7294"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker",
+      "launchUrl": "{Scheme}://{ServiceHost}:{ServicePort}",
+      "containerRunArguments": "--init",
+      "httpPort": 31562,
+      "useSSL": false
+    }
+  }
+}

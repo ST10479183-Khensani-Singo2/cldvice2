@@ -1,0 +1,186 @@
+{
+  "info": {
+    "_postman_id": "b6c3fb55-ae43-4c79-90c5-1f4e2a815627",
+    "name": "Azure User Functions",
+    "description": "Test collection for the CreateUser, GetUser, and GetAllUsers HTTP-triggered Azure Functions backed by Azure Table Storage.\n\nVariables:\n- baseUrl: e.g. http://localhost:7071/api (local) or https://<your-app>.azurewebsites.net/api (deployed)\n- functionKey: the function-level key, required when AuthorizationLevel.Function is used and not running locally\n- userId: id of the user created by the 'Create User' request, reused by 'Get User by Id'",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "57222803",
+    "_collection_link": "https://go.postman.co/collection/57222803-b6c3fb55-ae43-4c79-90c5-1f4e2a815627?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Create User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 201', function () { pm.response.to.have.status(201); });",
+              "pm.test('Response has expected fields', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body).to.have.property('id');",
+              "    pm.expect(body).to.have.property('name');",
+              "    pm.expect(body).to.have.property('email');",
+              "});",
+              "const body = pm.response.json();",
+              "if (body && body.id) { pm.collectionVariables.set('userId', body.id); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": \"user-001\",\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane.doe@example.com\",\n  \"phoneNumber\": \"+27-11-555-0100\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users?code={{functionKey}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ],
+          "query": [
+            {
+              "key": "code",
+              "value": "{{functionKey}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get User by Id",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Returned user id matches request', function () {",
+              "    const body = pm.response.json();",
+              "    pm.expect(body.id).to.eql(pm.collectionVariables.get('userId'));",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/{{userId}}?code={{functionKey}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "{{userId}}"
+          ],
+          "query": [
+            {
+              "key": "code",
+              "value": "{{functionKey}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get User by Id (Not Found)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 404 for unknown id', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/does-not-exist?code={{functionKey}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "does-not-exist"
+          ],
+          "query": [
+            {
+              "key": "code",
+              "value": "{{functionKey}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Users",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Response is an array', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users?code={{functionKey}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ],
+          "query": [
+            {
+              "key": "code",
+              "value": "{{functionKey}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:7071/api"
+    },
+    {
+      "key": "functionKey",
+      "value": ""
+    },
+    {
+      "key": "userId",
+      "value": "user-001"
+    }
+  ]
+}
